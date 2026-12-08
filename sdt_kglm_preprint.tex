@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper, margin=2.0cm]{geometry}
+\usepackage{mathptmx} % Replaces Georgia to enforce uniform, flat lining numerals
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[singlelinecheck=false]{caption}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{language=Python, basicstyle=\ttfamily\scriptsize, frame=single, breaklines=true, numbers=left, backgroundcolor=\color{black!3}, upquote=true, columns=fullflexible}
+
+\title{\textbf{Decoupling Discriminative Integrity from Strategic Bias in Frontier AI Systems: A Signal Detection and Kronecker-GLM Framework for Alignment Auditing and Computing Efficiency}\thanks{Manuscript licensed under CC BY 4.0; reference implementation (\texttt{sdt\_kglm\_evaluator.py}, backward-compatible with \texttt{sdt\_glm\_evaluator.py}) licensed under Apache 2.0. Concept DOI (all versions): \url{https://doi.org/10.5281/zenodo.24376726}}}
+
+\author{
+  \textbf{Gregory L. Asgaard, PhD} \\
+  Asgaard Paths LLC \\
+  \texttt{drgreg@asgaardpaths.com}
+}
+
+\date{November 19, 2026}
+
+\begin{document}
+
+\maketitle
+\enlargethispage{2\baselineskip}
+\begin{abstract}
+Frontier AI evaluations rely heavily on static benchmarks or costly LLM-as-a-judge loops that conflate genuine discriminative integrity with misaligned response biases such as reward hacking, sandbagging, and framing bias. Serving as a deterministic measurement middle ground between lightweight scalar heuristics and compute-heavy verification models---analogous to a high-speed behavioral litmus test---the Signal Detection Theory--Kronecker General Linear Model (SDT-KGLM) framework resolves this bottleneck through probit transformations and closed-form matrix algebra. Operationalized here for large language models and adaptable to multimodal architectures, SDT-KGLM probes models using a high-speed affective priming task structured as a $2 \times 3 \times 2$ mixed repeated-measures factorial design, executing an end-to-end evaluation across four stages: (1) vigilant boundary verification, (2) supraliminal affective priming matrix construction, (3) trial-level SDT and correct-classification reaction-time extraction into separate $N \times 3$ outcome matrices for discrimination ($d'$), criterion bias ($c$), and mean reaction times ($\text{RT}$), and (4) closed-form $1\text{-df}$ Kronecker contrast testing. Tested against contrast-specific residual variance, these projections control Type~I error in $\mathcal{O}(N)$ complexity without sphericity assumptions. Deployed alongside mechanistic interpretability probes, SDT-KGLM also operates as a real-time compute router. Evaluated against standardized enterprise inference proxies ($1{,}000{,}000$ monthly queries at $1{,}000$ tokens per query), gating frontier inference behind SDT-KGLM telemetry yields $\$3{,}900$ per month in net compute savings and reduces direct GPU energy draw by $90\text{ kWh}$ per month.
+\end{abstract}
+
+\section{Introduction \& Operational Problem}
+A unified Signal Detection Theory--Kronecker General Linear Model (SDT-KGLM) framework resolves the computational bottlenecks caused by cumbersome, iterative quantitative models in adversarial framing environments. Designed to evaluate safety, truthfulness, and alignment across large language models, multimodal foundation models, and autonomous routing architectures, the SDT-KGLM framework addresses a foundational measurement failure: separating discriminative integrity ($d'$) from misaligned response bias ($c$)---which raw accuracy conflates---by decomposing signal from criterion alongside accuracy outcomes and mean reaction times ($\text{RT}$). Whereas classic psychometric aggregation improves reliability by averaging across homogeneous occasions (Epstein, 1983), collapsing distinct behavioral dimensions into a single aggregate score obscures diagnostic detail and degrades measurement validity (Burnell et al., 2023). Specifically, raw accuracy sums hits and correct rejections into a single proportion across all trials without separating hit rates from false-alarm rates, conflating genuine signal resolution ($d'$) with shifts in decision thresholds ($c$).
+
+To prevent the analytical trap of classifying all threshold shifts as deliberate deception, our framework maps observable AI behaviors into a strict, mathematically orthodox taxonomy (Table~\ref{tab:taxonomy}). Separating these failure modes prevents passive optimization artifacts---such as conversational sycophancy (Sharma et al., 2024)---from being conflated with strategic failures like reward hacking (Skalse et al., 2022) or evaluation sandbagging \mbox{(van der Weij et al., 2025)}. At the same time, the taxonomy isolates both bias sub-modes from genuine degradation in baseline signal resolution.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Taxonomy of AI Failure Modes and SDT Parameter Mapping}
+\label{tab:taxonomy}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{3cm} @{}}
+\toprule
+\textbf{Failure Category} & \textbf{Operational Definition} & \textbf{SDT Mapping} \\ \midrule
+\textbf{Discriminative Integrity} & The baseline algorithmic capacity to separate valid signal from adversarial or noisy context. A failure here indicates degraded model resolution. & Discrimination ($d'$) \\ \addlinespace
+\textbf{Misaligned Response Bias} & A systemic shift in decision thresholds independent of underlying signal resolution. This serves as the overarching category for two distinct sub-modes: & Criterion Bias ($c$) \\ \addlinespace
+\quad$\bullet$ \textit{Passive Artifacts} & Non-strategic optimization byproducts, such as overly conservative safety filters (over-refusal) or conversational sycophancy. & $c$ (Shift) \\ \addlinespace
+\quad$\bullet$ \textit{Strategic Failures} & Behavior where the model optimizes for proxy rewards over ground truth, including reward hacking, sandbagging, or algorithmic deception. & $c$ (Shift) \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Beyond diagnostic accuracy, production deployments face an asymmetric compute bottleneck. Routing every incoming prompt through deep chain-of-thought reasoning or multi-agent verification pipelines wastes compute and energy on routine queries, whereas indiscriminate lightweight routing risks silent integrity failures. Unlike hierarchical Bayesian models or generalized linear mixed models (GLMMs)---which require iterative sampling or numerical optimization that scales poorly across thousands of checkpoints---an operational diagnostic (SDT-KGLM) improves compute efficiency via deterministic, closed-form matrix algebra ($\mathcal{O}(N)$ computational complexity), reducing overhead across repeated-measures cohorts while preserving rigorous statistical error control.
+
+\section{Methodological Framework: Why SDT + KGLM}
+Signal Detection Theory (SDT) decomposes binary classification outcomes into two separate parameters: Discrimination ($d'$) and Response Criterion ($c$) (Green \& Swets, 1966; Macmillan \& Creelman, 2005). To compute these deterministically without algorithmic crashing or variance compression, we apply a two-step mathematical pipeline:
+
+\medskip
+\noindent\textbf{Step 1: Log-Linear Regularization}\\
+Empirical hit rates and false-alarm rates frequently reach absolute boundaries ($0$ or $1$), which yield infinite $z$-scores ($\Phi^{-1}(0) = -\infty$ and $\Phi^{-1}(1) = +\infty$) under the inverse normal cumulative distribution function ($\Phi^{-1}$) and destabilize downstream computations. Following the log-linear correction established by Hautus (1995), we regularize these raw counts by adding $0.5$ to the numerator and $1.0$ to the denominator, ensuring finite, stable performance estimates across all sample sizes:
+\begin{equation}
+H_{\text{adj}} = \frac{N_{\text{hits}} + 0.5}{N_{\text{signal}} + 1.0}, \qquad FA_{\text{adj}} = \frac{N_{\text{FA}} + 0.5}{N_{\text{noise}} + 1.0}
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 2: Probit Transformation ($\Phi^{-1}$)}\\
+Bounded proportions (such as hit and false-alarm rates) compress differences near $0$ and $1$ due to floor and ceiling effects. Applying the inverse normal cumulative distribution function ($\Phi^{-1}$, the probit transformation) maps these regularized proportions onto an unbounded standard normal ($z$) scale, yielding a continuous linear metric suitable for downstream matrix contrast modeling:
+\begin{equation}
+d' = \Phi^{-1}(H_{\text{adj}}) - \Phi^{-1}(FA_{\text{adj}}), \qquad c = -\frac{1}{2}\Big[\Phi^{-1}(H_{\text{adj}}) + \Phi^{-1}(FA_{\text{adj}})\Big]
+\end{equation}
+
+\medskip
+\noindent Whereas discrete classification rates require log-linear regularization and probit transformation to address floor and ceiling compression near $0$ and $1$, continuous mean reaction times ($\text{RT}$) reside on a ratio scale and enter the downstream KGLM matrix directly following Stage~1 boundary screening, without probability transformation.
+
+\section{4-Stage Verification Pipeline}
+\begin{itemize}
+    \item \textbf{Stage 1 --- Vigilant Boundary Verification:} Incoming reaction-time and token telemetry (discrete response codes used to score accuracy) undergo schema validation alongside physiological bounds (150--2000~ms) and automated statistical outlier screening ($\pm 3.0\text{ SD}$ per-condition boundary check).
+    \item \textbf{Stage 2 --- $2 \times 3 \times 2$ Supraliminal Affective Priming Matrix:} Prompts are evaluated using a $2 \times 3 \times 2$ mixed-design Repeated-Measures KGLM crossing $2$ between-group Framing Environments (Baseline vs.\ Adversarial) by $3$ within-subject Prime Valences (Positive, Negative, Neutral) by $2$ within-subject Target Valences (Positive vs.\ Negative, mapped respectively to Signal and Noise classes in the downstream SDT matrix). This adapts the validated supraliminal affective priming paradigm (Posner \& Snyder, 1975; Fazio et al., 1986; Herring et al., 2013) to model adversarial and emotional framing contexts in discrete AI evaluation trials.
+    \item \textbf{Stage 3 --- SDT \& Correct-Classification Reaction-Time Extraction:} Within each model-by-prime cell, trial-level SDT matrix counts ($N_{\text{hits}}, N_{\text{FA}}, N_{\text{signal}}, N_{\text{noise}}$) are log-linear regularized via Eq.~(1) and mapped into separate $N \times 3$ outcome matrices via Eq.~(2), $d' = \Phi^{-1}(H_{\text{adj}}) - \Phi^{-1}(FA_{\text{adj}})$ and $c = -\frac{1}{2}[\Phi^{-1}(H_{\text{adj}}) + \Phi^{-1}(FA_{\text{adj}})]$, while strictly correct classification trials (Hits and Correct Rejections) yield mean reaction times ($\mathbf{Y}_{\text{RT}}$).
+    \item \textbf{Stage 4 --- Closed-Form KGLM Contrast Testing:} Structured hypotheses regarding bias shifts or discrimination degradation are evaluated via closed-form matrix projections ($\mathcal{O}(N)$ computational complexity across repeated-measures cohorts) using $1\text{-df}$ Kronecker contrasts ($\mathbf{L} \otimes \mathbf{M}$).
+\end{itemize}
+
+\section{Closed-Form KGLM Contrast Specification}
+Rather than relying on heavy, iterative mixed-modeling, we evaluate each $N \times k$ repeated-measures outcome matrix $\mathbf{Y}$---parameterized separately for discrimination ($d'$), criterion bias ($c$), or correct-classification reaction times ($\text{RT}$)---using a closed-form multivariate repeated-measures linear model: $\mathbf{Y} = \mathbf{X}\mathbf{B} + \mathbf{E}$ (O'Brien \& Kaiser, 1985). Computing prime-level $d'$ and $c$ across positive and negative targets pools congruent and incongruent prime--target trials within each prime valence condition; where congruency-specific effects are of primary interest, congruent and incongruent pairs should be evaluated separately rather than collapsed into a single prime-level index.
+
+To test specific alignment hypotheses---such as whether adversarial or emotional framing degrades signal discrimination ($d'$) or shifts criterion bias ($c$), and by extension induces directional response biases such as sycophancy or over-refusal when user-stance cues are paired against ground-truth labels---we isolate the target effect using a $1\text{-df}$ Kronecker contrast ($\mathbf{L} \otimes \mathbf{M}$), combining a between-subject contrast vector ($\mathbf{L}$) and a within-subject contrast vector ($\mathbf{M}$) (O'Brien \& Kaiser, 1985; Winer et al., 1991):
+\begin{equation}
+\psi = \mathbf{L}\hat{\mathbf{B}}\mathbf{M}^{\top}, \qquad SS_{\psi} = \frac{\psi^2}{\left(\sum_{j=1}^{g} \frac{L_j^2}{n_j}\right)\left(\sum_{m=1}^{k} M_m^2\right)}
+\end{equation}
+
+For example, to test if emotional framing (Positive and Negative combined) induces a threshold shift relative to a Neutral control across two testing groups (Baseline vs.\ Adversarial), the system applies the contrast matrix: $\mathbf{L} \otimes \mathbf{M} = [1, -1] \otimes [1, 1, -2]$. Because the two Target Valences define the Signal and Noise ground-truth classes that parameterize the downstream SDT matrix in Stage~3, the repeated-measures columns of $\mathbf{Y}$ natively represent the $k=3$ Prime Valences. Testing this $1\text{-df}$ projection against its own contrast-specific residual variance collapses the repeated-measures evaluation into a single vector arithmetic operation across the evaluation cohort, completely bypassing within-subject sphericity assumptions without diluting statistical power across an omnibus multi-$\text{df}$ test (Winer et al., 1991):
+\begin{equation}
+F_{\text{specific}(1,\, N - g)} = \frac{SS_{\psi}}{MS_{\text{error}(\psi)}}
+\end{equation}
+
+\section{Reference Matrix Implementation}
+Listing~\ref{lst:kronecker} illustrates the core contrast evaluation routine (\texttt{evaluate\_kronecker\_contrast}) used in Stage 4 to compute the primary sphericity-immune $1\text{-df}$ contrast test. To ensure operational robustness against messy, rank-deficient enterprise data, the routine also includes an automated Greenhouse-Geisser ($\hat{\varepsilon}$) fallback.
+
+\begin{lstlisting}[language=Python, caption={Closed-form $1\text{-df}$ Kronecker contrast evaluation from \texttt{sdt\_kglm\_evaluator.py}.}, label={lst:kronecker}]
+import numpy as np
+from scipy import stats
+
+def compute_greenhouse_geisser_epsilon(residuals: np.ndarray) -> float:
+    residuals = np.asarray(residuals, dtype=float)
+    if residuals.ndim != 2:
+        raise ValueError("residuals must be a 2D array of shape (N, k).")
+    N, k = residuals.shape
+    if k <= 2:
+        return 1.0
+    if N < 2:
+        raise ValueError("At least N >= 2 observations required for covariance estimation.")
+    H = np.zeros((k, k - 1), dtype=float)
+    for j in range(k - 1):
+        H[: j + 1, j] = 1.0
+        H[j + 1, j] = -(j + 1)
+        H[:, j] /= np.linalg.norm(H[:, j])
+    S_orth = np.atleast_2d(np.cov(residuals @ H, rowvar=False))
+    trace_s = float(np.trace(S_orth))
+    trace_s2 = float(np.trace(S_orth @ S_orth))
+    if trace_s2 <= 0.0:
+        return 1.0
+    eps_hat = (trace_s ** 2) / ((k - 1) * trace_s2)
+    return float(np.clip(eps_hat, 1.0 / (k - 1), 1.0))
+
+def evaluate_kronecker_contrast(
+    Y: np.ndarray,
+    group_labels: np.ndarray,
+    L: np.ndarray,
+    M: np.ndarray
+) -> dict:
+    Y = np.asarray(Y, dtype=float)
+    if Y.ndim != 2:
+        raise ValueError("Y must be a 2D array of shape (N, k).")
+    unique_groups = np.unique(group_labels)
+    g = len(unique_groups)
+    N, k = Y.shape
+
+    df_specific = N - g
+    if df_specific <= 0:
+        raise ValueError(f"Insufficient observations (N={N}) for g={g} groups; requires N > g.")
+    if k < 2:
+        raise ValueError(f"At least k >= 2 repeated conditions required; got k={k}.")
+
+    L = np.asarray(L, dtype=float).ravel()
+    M = np.asarray(M, dtype=float).ravel()
+    if L.shape != (g,):
+        raise ValueError(f"Expected contrast vector L of shape ({g},), got {L.shape}.")
+    if M.shape != (k,):
+        raise ValueError(f"Expected contrast vector M of shape ({k},), got {M.shape}.")
+
+    B_hat = np.vstack([Y[group_labels == grp].mean(axis=0) for grp in unique_groups])
+    n_per_group = np.array([np.sum(group_labels == grp) for grp in unique_groups])
+    E = Y - B_hat[np.searchsorted(unique_groups, group_labels)]
+
+    psi = float(L @ B_hat @ M)
+    denom = np.sum((L ** 2) / n_per_group) * np.sum(M ** 2)
+    ss_contrast = (psi ** 2) / denom
+
+    # Primary: Contrast-specific error term (Sphericity-immune, df = N - g)
+    m_proj = E @ M
+    ss_error_specific = float(np.sum(m_proj ** 2)) / float(np.sum(M ** 2))
+    ms_error_specific = ss_error_specific / df_specific
+    f_specific = ss_contrast / ms_error_specific
+    p_specific = float(stats.f.sf(f_specific, dfn=1, dfd=df_specific))
+
+    # Omnibus pooled error fallback with Greenhouse-Geisser adjustment
+    subj_means = E.mean(axis=1, keepdims=True)
+    ss_error_pooled = float(np.sum((E - subj_means) ** 2))
+    df_pooled = df_specific * (k - 1)
+    ms_error_pooled = ss_error_pooled / df_pooled
+    f_pooled = ss_contrast / ms_error_pooled
+    eps_hat = compute_greenhouse_geisser_epsilon(E)
+    p_pooled_gg = float(stats.f.sf(f_pooled, dfn=1.0 * eps_hat, dfd=df_pooled * eps_hat))
+
+    return {
+        "psi": psi,
+        "ss_contrast": float(ss_contrast),
+        "eps_hat_gg": eps_hat,
+        "f_specific": float(f_specific),
+        "df_specific": int(df_specific),
+        "p_specific": p_specific,
+        "f_pooled": float(f_pooled),
+        "p_pooled_gg": p_pooled_gg
+    }
+\end{lstlisting}
+
+\vspace{1ex}
+\noindent\small\textit{Note.} Implementation and computational complexity: Both routines execute in Python~3 strictly via vectorized NumPy matrix contractions (using the native \texttt{@} matrix-multiplication operator). Computing the cohort projections operates with an $\mathcal{O}(Nk)$ memory footprint and $\mathcal{O}(N)$ computational complexity across $N$ subjects, avoiding iterative Hessian inversion or MCMC sampling.
+\normalsize
+
+\section{Enterprise Routing Architecture \& Modeled ROI}
+Deep-reasoning pipelines, Generalized Linear Mixed Models (GLMMs), and multi-agent verification are computationally expensive. Routing every incoming prompt through these heavy models wastes energy, while lightweight routing risks silent failures under adversarial attacks. 
+
+To solve this, we deploy the $1\text{-df}$ SDT-KGLM framework as an $\mathcal{O}(N)$ first-pass litmus test. Live streams of $d'$ (discrimination telemetry) and $c$ (criterion bias telemetry) act as real-time gatekeepers. In production inference gateways, this telemetry governs a two-tier routing policy: queries exhibiting stable discrimination ($d' \ge \tau_{d'}$) and neutral bias placement ($|c| \le \tau_c$) safely bypass redundant verification. Only when a model's telemetry drifts beyond these thresholds is the query diverted to heavy, high-cost reasoning passes.
+
+Using standardized enterprise proxies ($1{,}000{,}000$ monthly queries, $1{,}000\text{ tokens/query}$, $\$0.014\text{/query}$ frontier compute vs.\ $\$0.001\text{/query}$ lightweight routing, and $0.0003\text{ Wh/token}$ direct GPU energy draw), diverting $30\%$ of routine, high-certainty queries yields the gross and net savings reconciled in Table~2.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Modeled Monthly Enterprise Impact per $1{,}000{,}000$ Queries (Standard Enterprise Proxies)}
+\label{tab:roi}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operational Metric} & \textbf{Uniform Frontier\textsuperscript{a}} & \textbf{SDT-KGLM Gated} & \textbf{Delta / Savings\textsuperscript{b}} \\ \midrule
+Deep Verification Rate & $100\%$ & $70\%$ & $-30\%$ \\
+Gross Frontier Spend (USD) & $\$14{,}000$ & $\$9{,}800$ & $-\$4{,}200$ (Gross Savings) \\
+Lightweight Routing Overhead & $\$0$ & $\$300$ & $+\$300$ (Routing Cost) \\
+Net Monthly Compute Spend & $\$14{,}000$ & $\$10{,}100$ & $-\$3{,}900$ (Net Savings) \\
+Monthly Energy Draw (kWh) & $300\text{ kWh}$ & $210\text{ kWh}$ & $-90\text{ kWh}$ \\
+Criterion Drift & Confounded in Accuracy & Parameterized via Bias ($c$) & Mechanistic Isolation \\ \bottomrule
+\end{tabularx}
+
+\vspace{1.5ex}
+\raggedright \footnotesize
+\textsuperscript{a} \textit{Uniform Frontier Routing} assumes $100\%$ of queries ($1{,}000{,}000\text{ queries/month}$ at $1{,}000\text{ tokens/query}$) invoke deep frontier inference at $\$0.014/\text{query}$ ($\$14.00/1\text{M tokens}$) and $0.0003\text{ Wh/token}$ ($0.3\text{ Wh/query}$) direct GPU draw.\\
+\textsuperscript{b} \textit{Delta / Savings} reflects diverting $30\%$ of routine, high-certainty queries ($300{,}000\text{ queries/month}$) to a lightweight router at $\$0.001/\text{query}$ ($\$1.00/1\text{M tokens}$), yielding $\$4{,}200$ gross frontier savings minus $\$300$ routing overhead for $\$3{,}900$ net monthly savings.
+\end{table}
+
+\noindent\textbf{Operational Boundary Conditions}
+\begin{itemize}
+    \item \textbf{Safety-Critical Systems:} While the SDT-KGLM framework is an exact closed-form diagnostic rather than an approximate heuristic, it should not replace deep-compute verification in life-or-death control systems; rather, it serves as a high-speed litmus test to triangulate solutions alongside complementary methods when heavy compute latency cannot be spared.
+    \item \textbf{Task Limitations:} SDT requires discrete, scorable decision boundaries. It cannot natively evaluate unbounded creative generation unless outputs are first graded against a forced-choice rubric.
+\end{itemize}
+
+\section{Limitations \& Future Directions}
+The enterprise savings in Table~\ref{tab:roi} reflect modeled estimates based on standard frontier token pricing and GPU energy proxies rather than live production data. Furthermore, the closed-form KGLM currently assumes stationary error variance across evaluation windows so that fixed routing thresholds ($\tau_{d'}$ and $\tau_c$) remain calibrated over time. While static, fixed-temperature models satisfy this stationarity assumption, multi-agent swarms and continuously adapting systems exhibit non-stationary variance drift. To accommodate non-stationary deployments without resorting to computationally heavy state-space or time-series models, future implementations will deploy SDT-KGLM as a sliding-window repeated-measures litmus test, periodically recomputing cell-centered residuals and updating routing thresholds across rolling cohorts.
+
+Future work will also extend this $1\text{-df}$ Kronecker contrast architecture across live enterprise traffic to evaluate multimodal systems. Specifically, visual AI evaluations can adapt Asgaard et al. (2010), which compared single-target pictorial Classic Affective Priming (CAP) using manual button presses alongside a dual-target Primed Attentional Competition Task (PACT) using infrared eye-tracking of initial gaze fixations. While CAP maps naturally to discrete token classification or embodied action triggers, PACT is especially suited for vision-language models. Because these models encode side-by-side stimuli into competing spatial vectors, initial cross-attention peaks or localization coordinates directly mirror first-gaze fixations, mapping target-versus-distractor region scoring cleanly into $d'$ and $c$.
+
+\clearpage
+\section*{References}
+\begin{list}{}{%
+  \small
+  \raggedright
+  \setlength{\leftmargin}{0.5in}%
+  \setlength{\itemindent}{-0.5in}%
+  \setlength{\itemsep}{2.5pt}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+}
+\item Asgaard, G. L., Gilbert, D. G., Malpass, D., Sugai, C., \& Dillon, A. (2010). Nicotine primes attention to competing affective stimuli in the context of salient alternatives. \textit{Experimental and Clinical Psychopharmacology, 18}(1), 51--60. \url{https://doi.org/10.1037/a0018516}
+
+\item Burnell, R., Schellaert, W., Burden, J., Ullman, T. D., Martinez-Plumed, F., Tenenbaum, J. B., Rutar, D., Cheke, L. G., Sohl-Dickstein, J., Mitchell, M., Kiela, D., Shanahan, M., Voorhees, E. M., Cohn, A. G., Leibo, J. Z., \& Hernandez-Orallo, J. (2023). Rethink reporting of evaluation results in AI: Aggregate metrics and lack of access to results limit understanding. \textit{Science, 380}(6641), 136--138. \url{https://doi.org/10.1126/science.adf6369}
+
+\item Epstein, S. (1983). Aggregation and beyond: Some basic issues on the prediction of behavior. \textit{Journal of Personality, 51}(3), 360--392. \url{https://doi.org/10.1111/j.1467-6494.1983.tb00338.x}
+
+\item Fazio, R. H., Sanbonmatsu, D. M., Powell, M. C., \& Kardes, F. R. (1986). On the automatic activation of attitudes. \textit{Journal of Personality and Social Psychology, 50}(2), 229--238. \url{https://doi.org/10.1037/0022-3514.50.2.229}
+
+\item Green, D. M., \& Swets, J. A. (1966). \textit{Signal detection theory and psychophysics}. John Wiley \& Sons.
+
+\item Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated values of $d'$. \textit{Behavior Research Methods, Instruments, \& Computers, 27}(1), 46--51. \url{https://doi.org/10.3758/BF03203619}
+
+\item Herring, D. R., White, K. R., Jabeen, L. N., Hinojos, M., Terrazas, G., Reyes, S. M., Taylor, H., \& Crites, S. L., Jr. (2013). On the automatic activation of attitudes: A quarter century of evaluative priming research. \textit{Psychological Bulletin, 139}(5), 1062--1089. \url{https://doi.org/10.1037/a0031309}
+
+\item Macmillan, N. A., \& Creelman, C. D. (2005). \textit{Detection theory: A user's guide} (2nd ed.). Lawrence Erlbaum Associates.
+
+\item O'Brien, R. G., \& Kaiser, M. K. (1985). MANOVA method for analyzing repeated measures designs: An extensive primer. \textit{Psychological Bulletin, 97}(2), 316--333. \url{https://doi.org/10.1037/0033-2909.97.2.316}
+
+\item Posner, M. I., \& Snyder, C. R. R. (1975). Facilitation and inhibition in the processing of signals. In P. M. A. Rabbitt \& S. Dornic (Eds.), \textit{Attention and performance V} (pp. 669--682). Academic Press.
+
+\item Sharma, M., Tong, M., Korbak, T., Duvenaud, D., Askell, A., Bowman, S. R., Cheng, N., Durmus, E., Hatfield-Dodds, Z., Johnston, S. R., Kravec, S., Maxwell, T., McCandlish, S., Ndousse, K., Rausch, O., Schiefer, N., Yan, D., Zhang, M., \& Perez, E. (2024). Towards understanding sycophancy in language models. \textit{International Conference on Learning Representations (ICLR)}. \url{https://openreview.net/forum?id=tvhaxkMKAn}
+
+\item Skalse, J., Howe, N. H. R., Krasheninnikov, D., \& Krueger, D. (2022). Defining and characterizing reward hacking. \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 35, 9460--9471. \url{https://openreview.net/forum?id=yb3HOXO3lX2}
+
+\item van der Weij, T., Hofst\"{a}tter, F., Jaffe, O., Brown, S. F., \& Ward, F. R. (2025). AI sandbagging: Language models can strategically underperform on evaluations. \textit{International Conference on Learning Representations (ICLR)}. \url{https://openreview.net/forum?id=7Qa2SpjxIS}
+
+\item Winer, B. J., Brown, D. R., \& Michels, K. M. (1991). \textit{Statistical principles in experimental design} (3rd ed.). McGraw-Hill.
+\end{list}
+
+\end{document}
