@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you reference this preprint or use the SDT-KGLM evaluation suite in your research or audit pipelines, please cite the master Concept DOI (10.5281/zenodo.24376726) to resolve to the latest version, or cite v1.1.0 directly via DOI 10.5281/zenodo.24539318."
+type: software
+title: "Decoupling Discriminative Integrity from Strategic Bias in Frontier AI Systems: A Signal Detection and Kronecker-GLM Framework for Alignment Auditing and Computing Efficiency"
+version: "v1.1.0"
+date-released: "2026-11-01"
+authors:
+  - family-names: "Asgaard"
+    given-names: "Gregory L."
+    affiliation: "Asgaard Paths LLC"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24376726"
+    description: "Master Concept DOI (All Versions)"
+  - type: doi
+    value: "10.5281/zenodo.24539318"
+    description: "Version DOI (v1.1.0)"
+  - type: url
+    value: "https://zenodo.org/records/24539318"
+    description: "Direct Zenodo Record (v1.1.0)"
+url: "https://doi.org/10.5281/zenodo.24376726"
+license: "Apache-2.0"
+keywords:
+  - signal detection theory
+  - kronecker general linear model
+  - alignment auditing
+  - frontier AI
+  - response bias
+  - compute routing
