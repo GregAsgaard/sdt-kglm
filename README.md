@@ -12,13 +12,13 @@ Standard AI evaluation benchmarks rely on scalar accuracy, conflating a model's 
 
 ## Repository Contents
 
-* `sdt_kglm_preprint.pdf` — Compiled preprint manuscript (v1.1.0).
-* `sdt_kglm_preprint.tex` — Reproducible LaTeX source for the v1.1.0 preprint.
-* `sdt_kglm_evaluator.py` — Vectorized NumPy/SciPy reference implementation of Stage 3 log-linear SDT parameter extraction (`compute_sdt_metrics`), Stage 4 1-df Kronecker contrasts (`evaluate_kronecker_contrast`), and Greenhouse–Geisser diagnostics (`compute_greenhouse_geisser_epsilon`).
-* `requirements.txt` — Python package dependencies (`numpy` and `scipy`).
-* `.gitignore` — Excludes virtual environments (`venv/`), Python/LaTeX build artifacts, and local OS/environment files.
-* `LICENSE.md` — Dual-licensing terms (CC BY 4.0 for the manuscript; Apache 2.0 for the reference code).
-* `README.md` — Repository documentation and usage guide.
+- `sdt_kglm_preprint.pdf` — Compiled preprint manuscript (v1.1.0).
+- `sdt_kglm_preprint.tex` — Reproducible LaTeX source for the v1.1.0 preprint.
+- `sdt_kglm_evaluator.py` — Vectorized NumPy/SciPy reference implementation of Stage 3 log-linear SDT parameter extraction (`compute_sdt_metrics`), Stage 4 1-df Kronecker contrasts (`evaluate_kronecker_contrast`), and Greenhouse–Geisser diagnostics (`compute_greenhouse_geisser_epsilon`).
+- `requirements.txt` — Python package dependencies (`numpy` and `scipy`).
+- `.gitignore` — Excludes virtual environments (`venv/`), Python/LaTeX build artifacts, and local OS/environment files.
+- `LICENSE.md` — Dual-licensing terms (CC BY 4.0 for the manuscript; Apache 2.0 for the reference code).
+- `README.md` — Repository documentation and usage guide.
 
 ## Quick Start
 
