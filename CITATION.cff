@@ -21,9 +21,9 @@ identifiers:
 url: "https://doi.org/10.5281/zenodo.24376726"
 license: "Apache-2.0"
 keywords:
-  - signal detection theory
-  - kronecker general linear model
-  - alignment auditing
-  - frontier AI
-  - response bias
-  - compute routing
+  - "signal detection theory"
+  - "kronecker general linear model"
+  - "alignment auditing"
+  - "frontier AI"
+  - "response bias"
+  - "compute routing"
