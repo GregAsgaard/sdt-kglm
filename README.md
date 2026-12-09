@@ -1,39 +1,30 @@
-Decoupling Discriminative Integrity from Strategic Bias in Frontier AI Systems: A Signal Detection and Kronecker-GLM Framework for Alignment Auditing and Computing Efficiency
+# Decoupling Discriminative Integrity from Strategic Bias in Frontier AI Systems: A Signal Detection and Kronecker-GLM Framework for Alignment Auditing and Computing Efficiency
 
-Author: Gregory L. Asgaard, PhD (Asgaard Paths LLC)
+**Author:** Gregory L. Asgaard, PhD (Asgaard Paths LLC)  
+**Version:** v1.1.0 (November 2026)  
+**Version DOI (v1.1.0):** [10.5281/zenodo.24539318](https://doi.org/10.5281/zenodo.24539318)  
+**Direct Zenodo Record (v1.1.0):** https://zenodo.org/records/24539318  
+**Master Concept DOI (All Versions):** [10.5281/zenodo.24376726](https://doi.org/10.5281/zenodo.24376726)
 
-Version: v1.1.0 (November 2026)
+## Overview
 
-Version DOI (v1.1.0): 10.5281/zenodo.24539318 (https://doi.org/10.5281/zenodo.24539318)
+Standard AI evaluation benchmarks rely on scalar accuracy, conflating a model's genuine discriminative capacity with misaligned response bias (such as sycophancy, over-refusal, or reward hacking). This repository provides the preprint manuscript and reference implementation for the deterministic Signal Detection Theory–Kronecker General Linear Model (SDT-KGLM) auditing and compute-routing framework, which separates discrimination (*d'*), criterion bias (*c*), and correct-classification reaction times (RT) in O(N) linear complexity without sphericity assumptions.
 
-Direct Zenodo Record (v1.1.0): https://zenodo.org/records/24539318
+## Repository Contents
 
-Master Concept DOI (All Versions): 10.5281/zenodo.24376726 (https://doi.org/10.5281/zenodo.24376726)
+* `sdt_kglm_preprint.pdf` — Compiled preprint manuscript (v1.1.0).
+* `sdt_kglm_preprint.tex` — Reproducible LaTeX source for the v1.1.0 preprint.
+* `sdt_kglm_evaluator.py` — Vectorized NumPy/SciPy reference implementation of Stage 3 log-linear SDT parameter extraction (`compute_sdt_metrics`), Stage 4 1-df Kronecker contrasts (`evaluate_kronecker_contrast`), and Greenhouse–Geisser diagnostics (`compute_greenhouse_geisser_epsilon`).
+* `requirements.txt` — Python package dependencies (`numpy` and `scipy`).
+* `.gitignore` — Excludes virtual environments (`venv/`), Python/LaTeX build artifacts, and local OS/environment files.
+* `LICENSE.md` — Dual-licensing terms (CC BY 4.0 for the manuscript; Apache 2.0 for the reference code).
+* `README.md` — Repository documentation and usage guide.
 
-Overview
+## Quick Start
 
-Standard AI evaluation benchmarks rely on scalar accuracy, conflating a model's genuine discriminative capacity with misaligned response bias (such as sycophancy, over-refusal, or reward hacking). This repository provides the preprint manuscript and reference implementation for the deterministic Signal Detection Theory--Kronecker General Linear Model (SDT-KGLM) auditing and compute-routing framework, which separates discrimination ($d'$), criterion bias ($c$), and correct-classification reaction times ($\text{RT}$) in $\mathcal{O}(N)$ linear complexity without sphericity assumptions.
+Install dependencies from `requirements.txt` (`pip install -r requirements.txt`) and run `python sdt_kglm_evaluator.py` directly to execute the built-in synthetic benchmark, or import the Stage 3 and Stage 4 routines into an evaluation pipeline:
 
-Repository Contents
-
-sdt_kglm_preprint.pdf — Compiled preprint manuscript (v1.1.0).
-
-sdt_kglm_preprint.tex — Reproducible LaTeX source for the v1.1.0 preprint.
-
-sdt_kglm_evaluator.py — Vectorized NumPy/SciPy reference implementation of Stage 3 log-linear SDT parameter extraction (compute_sdt_metrics), Stage 4 $1\text{-df}$ Kronecker contrasts (evaluate_kronecker_contrast), and Greenhouse-Geisser diagnostics (compute_greenhouse_geisser_epsilon).
-
-requirements.txt — Python package dependencies (numpy and scipy).
-
-.gitignore — Excludes virtual environments (venv/), Python/LaTeX build artifacts, and local OS/environment files.
-
-LICENSE.md — Dual-licensing terms (CC BY 4.0 for the manuscript; Apache 2.0 for the reference code).
-
-README.md — Repository documentation and usage guide.
-
-Quick Start
-
-Install dependencies from requirements.txt (pip install -r requirements.txt) and run python sdt_kglm_evaluator.py directly to execute the built-in synthetic benchmark, or import the Stage 3 and Stage 4 routines into an evaluation pipeline:
-
+```python
 import numpy as np
 from sdt_kglm_evaluator import compute_sdt_metrics, evaluate_kronecker_contrast
 
@@ -53,20 +44,22 @@ group_labels = np.array(["Baseline"] * 10 + ["Adversarial"] * 10)
 L = np.array([1.0, -1.0])
 M = np.array([1.0, 1.0, -2.0])
 results = evaluate_kronecker_contrast(Y, group_labels, L, M)
+```
 
+## Citation
 
-Citation
+If you reference this preprint or use the SDT-KGLM evaluation suite in your research or audit pipelines, please cite the master Concept DOI (`10.5281/zenodo.24376726`) to resolve to the latest version, or reference the v1.1.0 release directly via DOI `10.5281/zenodo.24539318` / record https://zenodo.org/records/24539318:
 
-If you reference this preprint or use the SDT-KGLM evaluation suite in your research or audit pipelines, please cite the master Concept DOI (10.5281/zenodo.24376726) to resolve to the latest version, or reference the v1.1.0 release directly via DOI 10.5281/zenodo.24539318 / record https://zenodo.org/records/24539318:
-
+```bibtex
 @misc{asgaard2026sdtkglm,
   author       = {Asgaard, Gregory L.},
-  title        = {Decoupling Discriminative Integrity from Strategic Bias in Frontier AI Systems: A Signal Detection and Kronecker-GLM Framework for Alignment Auditing and Computing Efficiency},
+  title        = {Decoupling Discriminative Integrity from Strategic Bias in Frontier {AI} Systems: A Signal Detection and {Kronecker-GLM} Framework for Alignment Auditing and Computing Efficiency},
   year         = {2026},
   month        = {November},
   publisher    = {Zenodo},
   version      = {v1.1.0},
   doi          = {10.5281/zenodo.24376726},
-  url          = {https://doi.org/10.5281/zenodo.24376726},
+  url          = {[https://doi.org/10.5281/zenodo.24376726](https://doi.org/10.5281/zenodo.24376726)},
   note         = {Preprint and reference implementation (CC BY 4.0 / Apache 2.0); v1.1.0 DOI: 10.5281/zenodo.24539318}
 }
+```
