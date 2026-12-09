@@ -45,3 +45,21 @@ group_labels = np.array(["Baseline"] * 10 + ["Adversarial"] * 10)
 L = np.array([1.0, -1.0])
 M = np.array([1.0, 1.0, -2.0])
 results = evaluate_kronecker_contrast(Y, group_labels, L, M)
+
+@misc{asgaard2026sdtkglm_v1_1_0,
+  author       = {Asgaard, Gregory L.},
+  title        = {Decoupling Discriminative Integrity from Strategic Bias in Frontier {AI} Systems: A Signal Detection and {Kronecker-GLM} Framework for Alignment Auditing and Computing Efficiency},
+  year         = {2026},
+  month        = {nov},
+  version      = {v1.1.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24539318},
+  url          = {[https://doi.org/10.5281/zenodo.24539318](https://doi.org/10.5281/zenodo.24539318)},
+  note         = {Version v1.1.0 DOI: 10.5281/zenodo.24539318; Master Concept DOI (all versions): 10.5281/zenodo.24376726; Zenodo record: [https://zenodo.org/records/24539318](https://zenodo.org/records/24539318); Licenses: CC BY 4.0 (manuscript) / Apache-2.0 (code)}
+}
+
+### Details
+* **Complete sections:** Includes the title block, DOIs, Overview, Repository Contents, Quick Start Python example, and Citation BibTeX block in one command.
+* **Literal heredoc (`'EOF'`):** Prevents `zsh` from expanding backticks, quotes, or symbols while writing `README.md`.
+
+<FollowUp label="Want a zsh command to check git status and preview README.md?" query="Give me a zsh command to check git status and preview the written README.md file."/>
