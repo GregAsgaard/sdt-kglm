@@ -59,7 +59,7 @@ If you reference this preprint or use the SDT-KGLM evaluation suite in your rese
   publisher    = {Zenodo},
   version      = {v1.1.0},
   doi          = {10.5281/zenodo.24376726},
-  url          = {[https://doi.org/10.5281/zenodo.24376726](https://doi.org/10.5281/zenodo.24376726)},
+  url          = {https://doi.org/10.5281/zenodo.24376726},
   note         = {Preprint and reference implementation (CC BY 4.0 / Apache 2.0); v1.1.0 DOI: 10.5281/zenodo.24539318}
 }
 ```
