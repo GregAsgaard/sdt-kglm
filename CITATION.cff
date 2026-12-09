@@ -1,3 +1,4 @@
+cat << 'EOF' > CITATION.cff
 cff-version: 1.2.0
 message: "If you reference this preprint or use the SDT-KGLM evaluation suite in your research or audit pipelines, please cite the master Concept DOI (10.5281/zenodo.24376726) to resolve to the latest version, or cite v1.1.0 directly via DOI 10.5281/zenodo.24539318."
 type: software
@@ -27,3 +28,4 @@ keywords:
   - "frontier AI"
   - "response bias"
   - "compute routing"
+EOF
